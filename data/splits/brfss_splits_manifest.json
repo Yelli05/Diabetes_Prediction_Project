@@ -1,0 +1,75 @@
+{
+  "dataset": "diabetes_012_health_indicators_BRFSS2015.csv",
+  "raw_sha256": "a971809d0786d2d7d7f6070f83dfe8af9d860ea33a79e0e2701c8a49f78f9861",
+  "random_state": 42,
+  "deduplicated_before_split": true,
+  "deduplication_policy": "Exact full-row duplicates dropped (keep='first'); conflicting-label profiles retained.",
+  "n_rows_raw": 253680,
+  "n_exact_duplicates_removed": 23899,
+  "n_rows_dedup": 229781,
+  "n_features": 21,
+  "strategy": "Stratified 70% Train / 15% Validation / 15% Locked Test",
+  "splits_npz_file": "brfss_splits.npz",
+  "train_size": 160846,
+  "val_size": 34467,
+  "test_size": 34468,
+  "train_pct": 69.9997,
+  "val_pct": 14.9999,
+  "test_pct": 15.0004,
+  "overall_class_dist_dedup": {
+    "0": {
+      "count": 190055,
+      "pct": 82.7114
+    },
+    "1": {
+      "count": 4629,
+      "pct": 2.0145
+    },
+    "2": {
+      "count": 35097,
+      "pct": 15.2741
+    }
+  },
+  "train_class_dist": {
+    "0": {
+      "count": 133038,
+      "pct": 82.7114
+    },
+    "1": {
+      "count": 3241,
+      "pct": 2.015
+    },
+    "2": {
+      "count": 24567,
+      "pct": 15.2736
+    }
+  },
+  "val_class_dist": {
+    "0": {
+      "count": 28508,
+      "pct": 82.711
+    },
+    "1": {
+      "count": 694,
+      "pct": 2.0135
+    },
+    "2": {
+      "count": 5265,
+      "pct": 15.2755
+    }
+  },
+  "test_class_dist": {
+    "0": {
+      "count": 28509,
+      "pct": 82.7115
+    },
+    "1": {
+      "count": 694,
+      "pct": 2.0135
+    },
+    "2": {
+      "count": 5265,
+      "pct": 15.275
+    }
+  }
+}
