@@ -1,0 +1,594 @@
+{
+  "environment": {
+    "python": "3.13.2",
+    "pandas": "2.3.3",
+    "numpy": "2.4.2"
+  },
+  "pima": {
+    "file": "Pima Indians Diabetes Database.csv",
+    "shape": [
+      768,
+      9
+    ],
+    "raw_columns": [
+      "Number of times pregnant",
+      "Plasma glucose concentration a 2 hours in an oral glucose tolerance test",
+      "Diastolic blood pressure (mm Hg)",
+      "Triceps skin fold thickness (mm)",
+      "2-Hour serum insulin (mu U/ml)",
+      "Body mass index (weight in kg/(height in m)^2)",
+      "Diabetes pedigree function",
+      "Age (years)",
+      "Class variable (0 or 1)"
+    ],
+    "columns": [
+      "Pregnancies",
+      "Glucose",
+      "BloodPressure",
+      "SkinThickness",
+      "Insulin",
+      "BMI",
+      "DiabetesPedigreeFunction",
+      "Age",
+      "Outcome"
+    ],
+    "column_map_used": {
+      "Number of times pregnant": "Pregnancies",
+      "Plasma glucose concentration a 2 hours in an oral glucose tolerance test": "Glucose",
+      "Diastolic blood pressure (mm Hg)": "BloodPressure",
+      "Triceps skin fold thickness (mm)": "SkinThickness",
+      "2-Hour serum insulin (mu U/ml)": "Insulin",
+      "Body mass index (weight in kg/(height in m)^2)": "BMI",
+      "Diabetes pedigree function": "DiabetesPedigreeFunction",
+      "Age (years)": "Age",
+      "Class variable (0 or 1)": "Outcome"
+    },
+    "memory_mb": 0.0529,
+    "total_explicit_nulls": 0,
+    "class_distribution": {
+      "0": {
+        "count": 500,
+        "pct": 65.1042
+      },
+      "1": {
+        "count": 268,
+        "pct": 34.8958
+      }
+    },
+    "duplicates": {
+      "exact_duplicate_rows_extra": 0,
+      "exact_duplicate_rows_involved": 0,
+      "feature_duplicate_rows_extra": 0,
+      "feature_duplicate_rows_involved": 0,
+      "conflicting_label_feature_profiles": 0,
+      "conflicting_label_total_rows": 0
+    },
+    "zero_counts": {
+      "Pregnancies": {
+        "count": 111,
+        "pct": 14.45,
+        "impossible_zero": false
+      },
+      "Glucose": {
+        "count": 5,
+        "pct": 0.65,
+        "impossible_zero": true
+      },
+      "BloodPressure": {
+        "count": 35,
+        "pct": 4.56,
+        "impossible_zero": true
+      },
+      "SkinThickness": {
+        "count": 227,
+        "pct": 29.56,
+        "impossible_zero": true
+      },
+      "Insulin": {
+        "count": 374,
+        "pct": 48.7,
+        "impossible_zero": true
+      },
+      "BMI": {
+        "count": 11,
+        "pct": 1.43,
+        "impossible_zero": true
+      },
+      "DiabetesPedigreeFunction": {
+        "count": 0,
+        "pct": 0.0,
+        "impossible_zero": false
+      },
+      "Age": {
+        "count": 0,
+        "pct": 0.0,
+        "impossible_zero": false
+      }
+    },
+    "impossible_zero_rows_any": 376,
+    "impossible_zero_rows_any_pct": 48.96,
+    "rows_remaining_if_dropped": 392,
+    "impossible_zeros_per_row_hist": {
+      "0": 392,
+      "1": 142,
+      "2": 199,
+      "3": 28,
+      "4": 7
+    },
+    "impossible_zero_by_class": {
+      "Glucose": {
+        "0": {
+          "zeros": 3,
+          "pct_within_class": 0.6
+        },
+        "1": {
+          "zeros": 2,
+          "pct_within_class": 0.75
+        }
+      },
+      "BloodPressure": {
+        "0": {
+          "zeros": 19,
+          "pct_within_class": 3.8
+        },
+        "1": {
+          "zeros": 16,
+          "pct_within_class": 5.97
+        }
+      },
+      "SkinThickness": {
+        "0": {
+          "zeros": 139,
+          "pct_within_class": 27.8
+        },
+        "1": {
+          "zeros": 88,
+          "pct_within_class": 32.84
+        }
+      },
+      "Insulin": {
+        "0": {
+          "zeros": 236,
+          "pct_within_class": 47.2
+        },
+        "1": {
+          "zeros": 138,
+          "pct_within_class": 51.49
+        }
+      },
+      "BMI": {
+        "0": {
+          "zeros": 9,
+          "pct_within_class": 1.8
+        },
+        "1": {
+          "zeros": 2,
+          "pct_within_class": 0.75
+        }
+      }
+    },
+    "negative_counts": {},
+    "summary_stats": {
+      "Pregnancies": {
+        "dtype": "int64",
+        "nulls": 0,
+        "min": 0.0,
+        "median": 3.0,
+        "mean": 3.8451,
+        "std": 3.3696,
+        "max": 17.0,
+        "iqr_outliers": 4
+      },
+      "Glucose": {
+        "dtype": "int64",
+        "nulls": 0,
+        "min": 0.0,
+        "median": 117.0,
+        "mean": 120.8945,
+        "std": 31.9726,
+        "max": 199.0,
+        "iqr_outliers": 5
+      },
+      "BloodPressure": {
+        "dtype": "int64",
+        "nulls": 0,
+        "min": 0.0,
+        "median": 72.0,
+        "mean": 69.1055,
+        "std": 19.3558,
+        "max": 122.0,
+        "iqr_outliers": 45
+      },
+      "SkinThickness": {
+        "dtype": "int64",
+        "nulls": 0,
+        "min": 0.0,
+        "median": 23.0,
+        "mean": 20.5365,
+        "std": 15.9522,
+        "max": 99.0,
+        "iqr_outliers": 1
+      },
+      "Insulin": {
+        "dtype": "int64",
+        "nulls": 0,
+        "min": 0.0,
+        "median": 30.5,
+        "mean": 79.7995,
+        "std": 115.244,
+        "max": 846.0,
+        "iqr_outliers": 34
+      },
+      "BMI": {
+        "dtype": "float64",
+        "nulls": 0,
+        "min": 0.0,
+        "median": 32.0,
+        "mean": 31.9926,
+        "std": 7.8842,
+        "max": 67.1,
+        "iqr_outliers": 19
+      },
+      "DiabetesPedigreeFunction": {
+        "dtype": "float64",
+        "nulls": 0,
+        "min": 0.078,
+        "median": 0.3725,
+        "mean": 0.4719,
+        "std": 0.3313,
+        "max": 2.42,
+        "iqr_outliers": 29
+      },
+      "Age": {
+        "dtype": "int64",
+        "nulls": 0,
+        "min": 21.0,
+        "median": 29.0,
+        "mean": 33.2409,
+        "std": 11.7602,
+        "max": 81.0,
+        "iqr_outliers": 9
+      },
+      "Outcome": {
+        "dtype": "int64",
+        "nulls": 0,
+        "min": 0.0,
+        "median": 0.0,
+        "mean": 0.349,
+        "std": 0.477,
+        "max": 1.0,
+        "iqr_outliers": 0
+      }
+    }
+  },
+  "brfss": {
+    "file": "diabetes_012_health_indicators_BRFSS2015.csv",
+    "shape": [
+      253680,
+      22
+    ],
+    "shape_after_exact_dedup": [
+      229781,
+      22
+    ],
+    "columns": [
+      "Diabetes_012",
+      "HighBP",
+      "HighChol",
+      "CholCheck",
+      "BMI",
+      "Smoker",
+      "Stroke",
+      "HeartDiseaseorAttack",
+      "PhysActivity",
+      "Fruits",
+      "Veggies",
+      "HvyAlcoholConsump",
+      "AnyHealthcare",
+      "NoDocbcCost",
+      "GenHlth",
+      "MentHlth",
+      "PhysHlth",
+      "DiffWalk",
+      "Sex",
+      "Age",
+      "Education",
+      "Income"
+    ],
+    "binary_features": [
+      "HighBP",
+      "HighChol",
+      "CholCheck",
+      "Smoker",
+      "Stroke",
+      "HeartDiseaseorAttack",
+      "PhysActivity",
+      "Fruits",
+      "Veggies",
+      "HvyAlcoholConsump",
+      "AnyHealthcare",
+      "NoDocbcCost",
+      "DiffWalk",
+      "Sex"
+    ],
+    "ordinal_or_continuous_features": [
+      "BMI",
+      "GenHlth",
+      "MentHlth",
+      "PhysHlth",
+      "Age",
+      "Education",
+      "Income"
+    ],
+    "non_integer_valued_columns": [],
+    "memory_mb": 42.58,
+    "total_explicit_nulls": 0,
+    "class_distribution_raw": {
+      "0.0": {
+        "count": 213703,
+        "pct": 84.2412
+      },
+      "1.0": {
+        "count": 4631,
+        "pct": 1.8255
+      },
+      "2.0": {
+        "count": 35346,
+        "pct": 13.9333
+      }
+    },
+    "class_distribution_dedup": {
+      "0.0": {
+        "count": 190055,
+        "pct": 82.7114
+      },
+      "1.0": {
+        "count": 4629,
+        "pct": 2.0145
+      },
+      "2.0": {
+        "count": 35097,
+        "pct": 15.2741
+      }
+    },
+    "duplicates": {
+      "exact_duplicate_rows_extra": 23899,
+      "exact_duplicate_rows_involved": 35086,
+      "feature_duplicate_rows_extra": 25772,
+      "feature_duplicate_rows_involved": 38000,
+      "conflicting_label_feature_profiles": 1834,
+      "conflicting_label_total_rows": 6120,
+      "conflict_label_combinations": {
+        "(0, 2)": 1497,
+        "(0, 1)": 268,
+        "(0, 1, 2)": 39,
+        "(1, 2)": 30
+      }
+    },
+    "exact_duplicates_by_class": {
+      "0.0": {
+        "exact_dup_extra": 23648,
+        "pct_of_raw_class": 11.07
+      },
+      "1.0": {
+        "exact_dup_extra": 2,
+        "pct_of_raw_class": 0.04
+      },
+      "2.0": {
+        "exact_dup_extra": 249,
+        "pct_of_raw_class": 0.7
+      }
+    },
+    "range_checks": {
+      "BMI_lt_12": 0,
+      "BMI_gt_60": 805,
+      "BMI_gt_80": 279,
+      "MentHlth_outside_0_30": 0,
+      "PhysHlth_outside_0_30": 0,
+      "GenHlth_outside_1_5": 0,
+      "Age_outside_1_13": 0,
+      "Education_outside_1_6": 0,
+      "Income_outside_1_8": 0
+    },
+    "column_info": {
+      "Diabetes_012": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 3,
+        "min": 0.0,
+        "max": 2.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "HighBP": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "HighChol": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "CholCheck": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 1.0,
+        "all_integer_valued": true
+      },
+      "BMI": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 84,
+        "min": 12.0,
+        "max": 98.0,
+        "median": 27.0,
+        "all_integer_valued": true
+      },
+      "Smoker": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "Stroke": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "HeartDiseaseorAttack": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "PhysActivity": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 1.0,
+        "all_integer_valued": true
+      },
+      "Fruits": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 1.0,
+        "all_integer_valued": true
+      },
+      "Veggies": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 1.0,
+        "all_integer_valued": true
+      },
+      "HvyAlcoholConsump": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "AnyHealthcare": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 1.0,
+        "all_integer_valued": true
+      },
+      "NoDocbcCost": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "GenHlth": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 5,
+        "min": 1.0,
+        "max": 5.0,
+        "median": 2.0,
+        "all_integer_valued": true
+      },
+      "MentHlth": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 31,
+        "min": 0.0,
+        "max": 30.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "PhysHlth": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 31,
+        "min": 0.0,
+        "max": 30.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "DiffWalk": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "Sex": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 2,
+        "min": 0.0,
+        "max": 1.0,
+        "median": 0.0,
+        "all_integer_valued": true
+      },
+      "Age": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 13,
+        "min": 1.0,
+        "max": 13.0,
+        "median": 8.0,
+        "all_integer_valued": true
+      },
+      "Education": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 6,
+        "min": 1.0,
+        "max": 6.0,
+        "median": 5.0,
+        "all_integer_valued": true
+      },
+      "Income": {
+        "dtype": "float64",
+        "nulls": 0,
+        "nunique": 8,
+        "min": 1.0,
+        "max": 8.0,
+        "median": 7.0,
+        "all_integer_valued": true
+      }
+    }
+  }
+}

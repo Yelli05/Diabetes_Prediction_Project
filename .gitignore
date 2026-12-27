@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Environment & secrets
+.env
+.env.*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large raw datasets & heavy trained artifacts (track metadata/code/logs in Git)
+data/*.csv
+models/*.joblib
+models/*.keras
+models/*.h5
+models/*.pkl
+
+# Keep folder structure visible
+!data/.gitkeep
+!notebooks/.gitkeep
+!src/.gitkeep
+!models/.gitkeep
+!figures/.gitkeep
+!app/.gitkeep

@@ -1,0 +1,169 @@
+# RESEARCH_LOG.md — Automatic Experiment Journal
+
+> Structured, chronological record of every completed phase for reproducible research and paper drafting.  
+> Every entry ends with `Status: [PENDING USER APPROVAL]` until explicitly approved by the Lead Researcher.
+
+---
+
+## 2026-12-27 — Phase 0 (Repository Setup) & Phase 1 (Lightweight Data Audit)
+
+### 1. What We Did & Why
+- Initialized the clean project directory layout (`data/`, `notebooks/`, `src/`, `models/`, `figures/`, `app/`), added `.gitkeep` placeholders and a `.gitignore` (excluding raw CSVs and heavy binary model files from Git history while tracking code, rules, audit summaries, and logs).
+- Moved both raw datasets into `data/` without modifying their contents or filenames.
+- Initialized a local Git repository (`git init`) to track project history and reproducibility.
+- Created `GEMINI.md` to enforce zero data leakage, dataset-specific guardrails, Colab-first compute/dependency isolation, and publishable-paper metric/figure standards.
+- Created and executed `src/audit_data.py` to inspect both datasets before any splitting, preprocessing, or model training.
+
+### 2. Exact Configuration
+- **Random Seed Policy:** `random_state = 42` established in `GEMINI.md` (no stochastic operations executed in this phase).
+- **Splitting / Preprocessing / Models:** None (audit-only phase; raw files untouched).
+- **Environment Versions:**
+  - Python: `3.13.2`
+  - pandas: `2.3.3`
+  - numpy: `2.4.2`
+  - Git: `2.49.0.windows.1`
+- **Audit Script & Output:**
+  - Script: `src/audit_data.py`
+  - Structured JSON output: `data/audit_summary.json`
+
+### 3. Results Summary
+
+#### A. Pima Indians Diabetes Database (`data/Pima Indians Diabetes Database.csv`)
+- **Shape & Memory:** `768` rows × `9` columns (`0.0529 MB`), `0` explicit `NaN` values, `0` negative values.
+- **Exact Raw Columns (UCI long headers):**
+  - `Number of times pregnant` → mapped to `Pregnancies`
+  - `Plasma glucose concentration a 2 hours in an oral glucose tolerance test` → mapped to `Glucose`
+  - `Diastolic blood pressure (mm Hg)` → mapped to `BloodPressure`
+  - `Triceps skin fold thickness (mm)` → mapped to `SkinThickness`
+  - `2-Hour serum insulin (mu U/ml)` → mapped to `Insulin`
+  - `Body mass index (weight in kg/(height in m)^2)` → mapped to `BMI`
+  - `Diabetes pedigree function` → mapped to `DiabetesPedigreeFunction`
+  - `Age (years)` → mapped to `Age`
+  - `Class variable (0 or 1)` → mapped to `Outcome`
+- **Class Distribution (`Outcome`):**
+  - Class `0` (No Diabetes): `500` (`65.10%`)
+  - Class `1` (Diabetes): `268` (`34.90%`)
+- **Duplicates:** `0` exact duplicate rows, `0` feature-only duplicates, `0` conflicting-label profiles.
+- **Zero-Value Audit:**
+
+| Feature | Zero Count | % of Rows | Classification | Class 0 Zeros (%) | Class 1 Zeros (%) |
+|---|---:|---:|---|---:|---:|
+| `Pregnancies` | 111 | 14.45% | Valid `0` | — | — |
+| `Glucose` | 5 | 0.65% | **Impossible → `NaN`** | 3 (0.60%) | 2 (0.75%) |
+| `BloodPressure` | 35 | 4.56% | **Impossible → `NaN`** | 19 (3.80%) | 16 (5.97%) |
+| `SkinThickness` | 227 | 29.56% | **Impossible → `NaN`** | 139 (27.80%) | 88 (32.84%) |
+| `Insulin` | 374 | 48.70% | **Impossible → `NaN`** | 236 (47.20%) | 138 (51.49%) |
+| `BMI` | 11 | 1.43% | **Impossible → `NaN`** | 9 (1.80%) | 2 (0.75%) |
+| `DiabetesPedigreeFunction` | 0 | 0.00% | Valid | — | — |
+| `Age` | 0 | 0.00% | Valid | — | — |
+
+- **Missingness Overlap:** `376` rows (`48.96%`) have ≥1 impossible zero; dropping them would discard nearly half the dataset and leave only `392` rows. (Histogram of impossible zeros per row: `0`→392, `1`→142, `2`→199, `3`→28, `4`→7.)
+- **Notable Extremes (IQR outlier flags):** `Insulin` max `846.0` (34 outliers), `SkinThickness` max `99.0` (1 outlier), `BMI` max `67.1` (19 outliers), `BloodPressure` max `122.0` (45 outliers including 35 zeros), `DiabetesPedigreeFunction` max `2.42` (29 outliers), `Age` range `21–81`.
+
+#### B. CDC BRFSS 2015 Health Indicators (`data/diabetes_012_health_indicators_BRFSS2015.csv`)
+- **Shape & Memory:** `253,680` rows × `22` columns (`42.58 MB`), `0` explicit `NaN` values, all columns stored as `float64` containing whole-number values.
+- **Columns (22):** `Diabetes_012` (target), 14 binary features (`HighBP`, `HighChol`, `CholCheck`, `Smoker`, `Stroke`, `HeartDiseaseorAttack`, `PhysActivity`, `Fruits`, `Veggies`, `HvyAlcoholConsump`, `AnyHealthcare`, `NoDocbcCost`, `DiffWalk`, `Sex`), and 7 ordinal/continuous features (`BMI`, `GenHlth`, `MentHlth`, `PhysHlth`, `Age`, `Education`, `Income`).
+- **Class Distribution — Raw vs. Exact Deduplicated:**
+
+| Class (`Diabetes_012`) | Raw Count | Raw % | After Exact Dedup | Dedup % | Exact Dup Extra Rows (% of Raw Class) |
+|---|---:|---:|---:|---:|---:|
+| `0` (No Diabetes) | 213,703 | 84.24% | 190,055 | 82.71% | 23,648 (11.07%) |
+| `1` (Prediabetes) | 4,631 | 1.83% | 4,629 | 2.01% | 2 (0.04%) |
+| `2` (Diabetes) | 35,346 | 13.93% | 35,097 | 15.27% | 249 (0.70%) |
+| **Total** | **253,680** | **100.00%** | **229,781** | **100.00%** | **23,899 (9.42%)** |
+
+- **Feature-Only Duplicate & Label-Conflict Analysis:**
+  - Exact duplicate rows (`keep="first"` extra): **`23,899`** (`35,086` total rows involved in exact duplicate groups).
+  - Feature-only duplicate rows (`keep="first"` extra, ignoring target): **`25,772`** (`38,000` total rows involved).
+  - **Conflicting-label feature profiles:** **`1,834` unique survey profiles** (`6,120` total rows) have identical answers across all 21 features yet different `Diabetes_012` labels:
+    - `(0, 2)`: 1,497 profiles
+    - `(0, 1)`: 268 profiles
+    - `(0, 1, 2)`: 39 profiles
+    - `(1, 2)`: 30 profiles
+- **Value Range Checks:** All bounded survey scales (`MentHlth` 0–30, `PhysHlth` 0–30, `GenHlth` 1–5, `Age` 1–13, `Education` 1–6, `Income` 1–8) had `0` out-of-range values. `BMI` ranged from `12.0` to `98.0` (`0` rows `<12`, `805` rows `>60`, `279` rows `>80`).
+- **Figures Saved:** None (audit-only phase).
+
+### 4. Edge Cases Handled (and Open Decisions for Phase 2)
+- **Handled in Phase 1:**
+  - **Filename mismatch:** Pima file is named `Pima Indians Diabetes Database.csv` (not `diabetes.csv`). Kept raw filename untouched and recorded canonical path in `GEMINI.md` and `src/audit_data.py`.
+  - **Column-name mismatch:** Pima CSV uses long UCI descriptive headers rather than short Kaggle names. Applied an explicit non-destructive rename map (`PIMA_COLUMN_MAP`) in `src/audit_data.py`.
+  - **Non-destructive auditing:** Zero modifications made to raw CSV files; no models trained.
+- **Open Decisions Required Before Phase 2 (Preprocessing & Splitting):**
+  1. **Pima imputation strategy:** `Insulin` is missing (`0`) in 48.70% of rows and `SkinThickness` in 29.56%. Should we compare median imputation vs. KNN/Iterative imputation inside the pipeline (and optionally add binary missingness-indicator flags)?
+  2. **Pima extreme values:** Decide whether to keep raw physiological extremes (`Insulin=846`, `SkinThickness=99`, `BMI=67.1`), use `RobustScaler` / log-transform, or clip only inside training folds.
+  3. **BRFSS duplicate policy:** Because `23,899` exact duplicate rows (`9.42%`) exist — disproportionately in Class `0` (11.07%) vs. Class `1` (0.04%) and Class `2` (0.70%) — keeping them risks train-test leakage and artificially inflates metrics on majority Class `0`, while removing exact duplicates leaves `229,781` rows and barely touches Prediabetes (`4,631 → 4,629`). Also decide whether to keep the `1,834` conflicting-label profiles as realistic survey noise (never deleting from the test set) or run a documented sensitivity analysis.
+  4. **BRFSS extreme `BMI` values:** `805` rows have `BMI > 60` (`279` rows `> 80`, max `98.0`) — confirm whether to retain them with `RobustScaler` / quantile clipping fit on training data only, or keep unclipped.
+  5. **Train / Validation / Test split ratios:** Confirm stratified split ratio (recommended: `70% Train / 15% Validation / 15% Test`, or `60% / 20% / 20%` for Pima given its small `768`-row size where CV on Train is essential).
+
+**Status: `[APPROVED]`** *(Approved by Lead Researcher on 2026-12-27)*
+
+## 2026-12-27 — Phase 2 (Locked Stratified Splits & Leak-Free Preprocessing Pipelines)
+
+### 1. What We Did & Why
+- Built a centralized configuration module (`src/config.py`) and standardized, non-destructive dataset loaders (`src/data_loader.py`) so all scripts and Colab notebooks share one source of truth for file paths, column names, split ratios, and `random_state = 42`.
+- Standardized Pima's long UCI column headers to canonical short names (`Pregnancies`, `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin`, `BMI`, `DiabetesPedigreeFunction`, `Age`, `Outcome`) inside `src/data_loader.py` without altering the raw CSV.
+- Removed the `23,899` exact full-row duplicate records in CDC BRFSS 2015 **before** splitting (`253,680 → 229,781` rows). **Justification:** Exact duplicates were heavily skewed toward Class `0` (11.07% vs. 0.04% in Class `1` and 0.70% in Class `2`). Leaving them in allows identical rows to span train, validation, and test sets — causing silent train-test leakage and inflating majority-class metrics — while deduplicating removes only `2` Prediabetes records (`4,631 → 4,629`). All `1,834` conflicting-label feature profiles (`6,120` rows) were retained as realistic survey noise / Bayes error.
+- Built modular, leak-free scikit-learn preprocessing pipelines (`src/preprocessing.py`) that encapsulate every zero-to-`NaN` rule, missingness flag, imputer, and `RobustScaler` inside `Pipeline` / `ColumnTransformer` objects fit exclusively on training folds.
+- Generated and locked exact stratified split indices/manifests under `data/splits/` (`src/build_splits.py`) and verified zero data leakage programmatically (`src/verify_phase2.py`).
+
+### 2. Exact Configuration
+- **Random Seed:** `random_state = 42`
+- **Local Environment Versions:**
+  - Python: `3.13.2`
+  - pandas: `2.3.3` | numpy: `2.4.2` | scikit-learn: `1.8.0` | scipy: `1.17.0` | joblib: `1.5.3`
+  - `imbalanced-learn`: not installed locally (will be installed on Google Colab for Phase 3 inside-fold resampling)
+- **Split Strategy:**
+  - **Pima (`768` rows):** Stratified `80% Train (614) / 20% Locked Test (154)` + **5-Fold Stratified CV** strictly inside the 80% Train split (`data/splits/pima_splits.json`).
+  - **BRFSS (`229,781` deduplicated rows):** Stratified `70% Train (160,846) / 15% Validation (34,467) / 15% Locked Test (34,468)` (`data/splits/brfss_splits.npz` + `data/splits/brfss_splits_manifest.json`).
+- **Preprocessing Pipelines (`src/preprocessing.py`):**
+  - **Pima (`build_pima_preprocessor`, outputs 10 features):**
+    1. `ZeroToNaNTransformer`: converts exact `0`s in `Glucose`, `BloodPressure`, `SkinThickness`, `Insulin`, `BMI` to `NaN` (preserves valid `Pregnancies = 0`). Accepts both DataFrames and 2D NumPy arrays for XAI compatibility.
+    2. `BinaryMissingIndicator`: appends unscaled `0.0/1.0` flags `SkinThickness_missing` and `Insulin_missing`.
+    3. Clinical feature branch supports 3 strategies for fair Phase 3 CV comparison — **all using `RobustScaler`** (keeping all real extreme patients):
+       - `median`: `SimpleImputer(strategy="median")` → `RobustScaler()`
+       - `knn`: `RobustScaler()` → `KNNImputer(n_neighbors=5, weights="distance")` *(scaled first so `Insulin` does not dominate Euclidean distances)*
+       - `iterative`: `IterativeImputer(random_state=42, max_iter=15, min_value=0.0)` → `RobustScaler()`
+  - **BRFSS (`build_brfss_preprocessor`, outputs 21 features):**
+    - `ordinal_cont` (7 cols: `BMI`, `GenHlth`, `MentHlth`, `PhysHlth`, `Age`, `Education`, `Income`): `SimpleImputer(strategy="median")` → `RobustScaler()` (retains high BMI values safely).
+    - `binary` (14 cols): `SimpleImputer(strategy="most_frequent")` (unscaled `{0.0, 1.0}`).
+
+### 3. Results Summary
+
+#### A. Locked Split Class Distributions
+**Pima (80% Train / 20% Test, 5-Fold CV inside Train):**
+
+| Split | Total | Class 0 (No Diabetes) | Class 1 (Diabetes) |
+|---|---:|---:|---:|
+| Train (CV pool) | 614 (79.95%) | 400 (65.15%) | 214 (34.85%) |
+| Test (locked) | 154 (20.05%) | 100 (64.94%) | 54 (35.06%) |
+
+**BRFSS `diabetes_012` (70% / 15% / 15% after removing 23,899 exact duplicates):**
+
+| Split | Total | Class 0 (No Diabetes) | Class 1 (Prediabetes) | Class 2 (Diabetes) |
+|---|---:|---:|---:|---:|
+| Train | 160,846 (70.00%) | 133,038 (82.71%) | 3,241 (2.02%) | 24,567 (15.27%) |
+| Validation | 34,467 (15.00%) | 28,508 (82.71%) | 694 (2.01%) | 5,265 (15.28%) |
+| Test (locked) | 34,468 (15.00%) | 28,509 (82.71%) | 694 (2.01%) | 5,265 (15.28%) |
+
+#### B. Zero-Leakage & Pipeline Verification (`src/verify_phase2.py`)
+- **Pima:**
+  - `0` train/test index overlap; `0` CV-fold vs. test overlap; exact `614` + `154` = `768` coverage.
+  - All 3 imputer pipelines (`median`, `knn`, `iterative`) produced shape `(614, 10)` train / `(154, 10)` test with `0` `NaN`s and `0` `Inf`s.
+  - Binary flags `SkinThickness_missing` and `Insulin_missing` matched exact `{0, 1}` impossible-zero masks; `Pregnancies = 0` preserved untouched; NumPy-array input matched DataFrame output exactly.
+  - Fit-scope proof: `SimpleImputer.statistics_`, `RobustScaler.center_`, and `RobustScaler.scale_` matched **`X_train` exclusively** (not full dataset medians/IQRs).
+- **BRFSS:**
+  - Confirmed `253,680 - 23,899 = 229,781` rows; `0` index overlap; **`0` exact full-row duplicate overlaps** (row-hash check across all 22 columns) between Train, Validation, and Test.
+  - Output shapes `(160846, 21)`, `(34467, 21)`, `(34468, 21)` with `0` `NaN`s and `0` `Inf`s; 14 binary columns strictly `{0.0, 1.0}`.
+  - Fit-scope proof: `RobustScaler.center_` and `RobustScaler.scale_` matched **`X_train` exclusively**.
+- **Saved Source & Manifest Files:** `src/__init__.py`, `src/config.py`, `src/data_loader.py`, `src/preprocessing.py`, `src/build_splits.py`, `src/verify_phase2.py`, `data/splits/pima_splits.json`, `data/splits/brfss_splits.npz`, `data/splits/brfss_splits_manifest.json`.
+- **Figures Saved:** None (split & pipeline phase).
+
+### 4. Edge Cases Handled
+- **Long UCI Pima headers:** Automatically mapped to canonical short names inside `src/data_loader.py` (while also accepting already-short headers gracefully).
+- **Distance-based KNN imputation bias:** Scaled clinical features with `RobustScaler` *before* `KNNImputer` inside the Pima pipeline so large-scale `Insulin` values do not drown out `DiabetesPedigreeFunction`.
+- **Unscaled binary missingness flags:** Kept `SkinThickness_missing` and `Insulin_missing` as crisp `{0.0, 1.0}` flags instead of centering/scaling them, making XAI explanations and Streamlit display cleaner.
+- **XAI array compatibility:** `ZeroToNaNTransformer` and `BinaryMissingIndicator` handle both `pandas.DataFrame` and `numpy.ndarray` inputs cleanly for Phase 5 (`SHAP`, `LIME`, `Alibi`).
+- **Extreme values & noisy labels:** Retained all real extreme Pima patients and BRFSS high-`BMI` rows using `RobustScaler`; retained all `1,834` BRFSS conflicting-label survey profiles.
+- **Zero models trained; locked test sets untouched.**
+
+**Status: `[PENDING USER APPROVAL]`**
