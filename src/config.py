@@ -15,6 +15,7 @@ DATA_DIR: Path = ROOT_DIR / "data"
 SPLITS_DIR: Path = DATA_DIR / "splits"
 NOTEBOOKS_DIR: Path = ROOT_DIR / "notebooks"
 MODELS_DIR: Path = ROOT_DIR / "models"
+RESULTS_DIR: Path = ROOT_DIR / "results"
 FIGURES_DIR: Path = ROOT_DIR / "figures"
 APP_DIR: Path = ROOT_DIR / "app"
 

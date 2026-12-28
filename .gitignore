@@ -18,17 +18,22 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Large raw datasets & heavy trained artifacts (track metadata/code/logs in Git)
+# Large raw datasets (never push raw CSVs)
 data/*.csv
-models/*.joblib
-models/*.keras
-models/*.h5
-models/*.pkl
 
-# Keep folder structure visible
+# Heavy binary model artifacts (stored safely on Google Drive / local disk)
+*.joblib
+*.keras
+*.h5
+*.pkl
+
+# Keep folder structure & allowed outputs visible
 !data/.gitkeep
+!data/audit_summary.json
+!data/splits/
 !notebooks/.gitkeep
 !src/.gitkeep
 !models/.gitkeep
 !figures/.gitkeep
+!results/.gitkeep
 !app/.gitkeep

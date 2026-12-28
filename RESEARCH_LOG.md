@@ -166,4 +166,44 @@
 - **Extreme values & noisy labels:** Retained all real extreme Pima patients and BRFSS high-`BMI` rows using `RobustScaler`; retained all `1,834` BRFSS conflicting-label survey profiles.
 - **Zero models trained; locked test sets untouched.**
 
-**Status: `[PENDING USER APPROVAL]`**
+**Status: `[APPROVED]`** *(Approved by Lead Researcher on 2026-12-28)*
+
+## 2026-12-28 — Phase 3 Setup (6 Supervised Baselines + Standardized Tuning — Colab-Ready)
+
+### 1. What We Did & Why
+- Prepared the repository for GitHub collaboration (`README.md`, updated `.gitignore` blocking raw CSVs and heavy binary models while allowing `src/`, `notebooks/`, `results/`, `figures/`, `data/splits/`, and docs, branch renamed to `main`, remote `origin` set to `https://github.com/Yelli05/Diabetes_Prediction_Project.git`).
+- Built modular, reusable Phase 3 training, evaluation, and plotting code in `src/`:
+  - `src/metrics.py` — computes all mandatory binary and 3-class metrics (`Accuracy`, `Balanced Accuracy`, macro/weighted/per-class `Precision`, `Recall`, `F1`, `ROC-AUC`, `PR-AUC`, `train_time_sec`, `inference_time_ms`, `inference_ms_per_1k`) plus colorblind-friendly **300-DPI** figures (confusion matrix grids, ROC & PR curves, comparison bar charts).
+  - `src/phase3_models.py` — defines all 6 supervised baseline models (`LogisticRegression`, `SVM`, `KNN`, `DecisionTree`, `RandomForest`, `ANN`) with **standardized hyperparameter search spaces** across both datasets and a self-contained sklearn-compatible `KerasMLPClassifier` (avoids fragile `scikeras` version conflicts on Colab; uses Dropout, Adam, EarlyStopping with stratified internal val split, and explicit `compute_class_weight` dict passed to `.fit()`).
+  - `src/run_phase3_baselines.py` — orchestrates Pima imputation comparison (`median` vs. `knn` vs. `iterative` inside locked 5-Fold CV), standardized `RandomizedSearchCV(n_iter=12, random_state=42)` on both datasets, 100%-`X_train` refit & `X_val` evaluation for BRFSS, saving of `.joblib`/`.keras` artifacts, unified `results/hyperparameters_phase3.csv`, and `--dry-run` local smoke-test mode.
+- Created a self-contained Google Colab notebook (`notebooks/Phase3_Baselines_Colab.ipynb`, 9 cells, nbformat 4) that mounts Google Drive, pulls the repo, verifies Phase 2 zero-leakage checks, runs Pima + BRFSS Phase 3 pipelines, displays 300-DPI plots inline, and backs up all `models/`, `results/`, and `figures/` safely to Drive.
+
+### 2. Exact Configuration (Uniform Methodology Across Both Datasets)
+- **Random Seed:** `random_state = 42`
+- **Hyperparameter Search:** `RandomizedSearchCV(n_iter=12, scoring="f1_macro", random_state=42)`
+  - **Pima (`614` Train rows):** 5-Fold Stratified CV on `X_train` (after locking winning imputer from `median` / `knn` / `iterative` comparison using LR, DT, RF reference models). `154`-row Test set stays **LOCKED**.
+  - **BRFSS (`160,846` Train rows):** 3-Fold Stratified CV on a stratified **20% tuning subset** (`~32,169` rows) → refit winning hyperparameters on **100% of `X_train` (`160,846` rows)** → evaluate on `X_val` (`34,467` rows). `34,468`-row Test set stays **LOCKED**.
+
+| Model | Standardized Search Space (`param_dist`) | Pima Imbalance Handling | BRFSS Imbalance Handling |
+|---|---|---|---|
+| `LogisticRegression` | `C`: `[0.001, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0, 10.0]`; `tol`: `[1e-4, 1e-3]` | `class_weight='balanced'` | `class_weight='balanced'` |
+| `SVM` | Pima (RBF `SVC`): `C`: `[0.1..10.0]`, `gamma`: `['scale','auto',0.01,0.05,0.1]` · BRFSS (Calibrated `LinearSVC`): `C`: `[0.01..5.0]`, `tol`: `[1e-4,1e-3,1e-2]` | `class_weight='balanced'` | `class_weight='balanced'` (scalable `LinearSVC` + sigmoid `CalibratedClassifierCV(cv=3)`) |
+| `KNN` | `n_neighbors`: `[5, 7, 11, 15, 21, 31]`; `weights`: `['uniform','distance']`; `p`: `[1, 2]` | Distance weighting tested (65/35 ratio mild) | Inside-fold `RandomUnderSampler` (`capped_ratio_sampling_strategy`: caps Class 0 & 2 at `3×` Class 1) |
+| `DecisionTree` | `max_depth`: `[3, 5, 7, 10, 15, None]`; `min_samples_split`: `[2, 5, 10, 20]`; `min_samples_leaf`: `[1, 2, 5, 10, 20]`; `criterion`: `['gini','entropy']` | `class_weight='balanced'` | `class_weight='balanced'` |
+| `RandomForest` | `n_estimators`: `[100, 200, 300]`; `max_depth`: `[6, 10, 15, 20, None]`; `min_samples_split`: `[2, 5, 10]`; `min_samples_leaf`: `[1, 2, 5, 10]`; `max_features`: `['sqrt','log2']` | `class_weight='balanced'` | `class_weight='balanced'` |
+| `ANN` (Keras MLP) | `hidden_units`: `[32, 64, 128]`; `n_layers`: `[1, 2, 3]`; `dropout_rate`: `[0.1, 0.25, 0.4]`; `learning_rate`: `[5e-4, 1e-3, 3e-3]`; `batch_size`: `[16,32,64]` (Pima) / `[256,512,1024]` (BRFSS) | Explicit `compute_class_weight('balanced')` dict passed to `.fit()` | Explicit `compute_class_weight('balanced')` dict passed to `.fit()` |
+
+### 3. Results Summary
+- **Local Verification (`--dry-run` smoke test only — NOT final paper metrics):**
+  - Command: `python -m src.run_phase3_baselines --dry-run` (90 Pima rows / 360 BRFSS train rows / 120 BRFSS val rows, `n_iter=2`, `cv=2`).
+  - Result: **PASSED (exit code 0)** — zero syntax, pipeline, metric, or shape bugs across all 6 models on both datasets.
+  - Notebook validation: `notebooks/Phase3_Baselines_Colab.ipynb` validated as valid `nbformat 4` JSON (`9` cells).
+- **Full Colab Training Results:** *Pending execution of `notebooks/Phase3_Baselines_Colab.ipynb` on Google Colab.* Once executed, final metrics (`results/*.csv`), tuned hyperparameters (`results/hyperparameters_phase3.csv`), and 300-DPI figures (`figures/*.png`) will be pulled back into this log.
+
+### 4. Edge Cases Handled
+- **Scalable BRFSS SVM:** Exact RBF `SVC` would freeze/OOM on 160k rows; used `CalibratedClassifierCV(LinearSVC(class_weight='balanced', dual='auto', max_iter=3000), cv=3, method='sigmoid')`.
+- **Dynamic inside-fold KNN resampling:** Implemented top-level picklable `capped_ratio_sampling_strategy` callable for `imblearn`'s `RandomUnderSampler` so majority classes are capped at `3×` Class 1 dynamically on *each* fold (20% tuning subset, full `X_train` refit, and dry-run), preventing 41:1 Prediabetes washout and preserving `joblib` serialization.
+- **No `scikeras` dependency conflicts:** Wrote self-contained `KerasMLPClassifier` wrapper supporting `RandomizedSearchCV`, stratified internal EarlyStopping validation split (guaranteeing rare Class 1 stays represented), explicit `class_weight` dict, and clean separate `.keras` + `_preprocessor.joblib` + `_meta.json` saving.
+- **Basic laptop safety:** Local dry-run used a temporary `NumpyFallbackMLP` warning when TensorFlow was absent locally; full Keras ANN runs on Google Colab.
+
+**Status: `[PENDING USER APPROVAL — READY FOR GOOGLE COLAB EXECUTION]`**
