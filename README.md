@@ -26,10 +26,21 @@ Diabetes_Prediction_Project/
 |---|---|---|
 | **Phase 0 & 1** | Repo setup, governance rules (`GEMINI.md`), and lightweight data audit | **APPROVED** |
 | **Phase 2** | Deduplication (`23,899` BRFSS exact dups removed), locked stratified splits (`data/splits/`), leak-free preprocessing pipelines (`RobustScaler`, zero-to-`NaN`, missingness flags), and automated zero-leakage checks | **APPROVED** |
-| **Phase 3** | 6 supervised baselines (LR, SVM, KNN, DT, RF, Keras ANN) with standardized `RandomizedSearchCV` (`n_iter=12`, `random_state=42`), Pima imputation comparison (`median`/`knn`/`iterative`), and Colab notebook | **IN PROGRESS (Pending Colab Run & Approval)** |
+| **Phase 3** | 6 supervised baselines (LR, SVM, KNN, DT, RF, Keras ANN) with standardized `RandomizedSearchCV` (`n_iter=12`, `random_state=42`), Pima imputation comparison (`median` selected), executed Colab notebook, CSV metric tables & 300-DPI figures | **APPROVED (Paused for Guide Review)** |
 | **Phase 4** | Ensembles & hybrids (Voting, Stacking, Boosting/Bagging, top-model hybrids) & class-1 threshold optimization | Pending |
 | **Phase 5** | Explainable AI (`SHAP`, `LIME`, `Anchors`, `CEM`) on stratified subsets & clinical case studies | Pending |
 | **Phase 6** | Two-tab Streamlit web app (Tab 1: Clinical Lab / Pima; Tab 2: Lifestyle Screener / BRFSS) | Pending |
+
+## Phase 3 Baseline Highlights (Locked Test Sets Untouched)
+- **Pima (`5-Fold Stratified CV`, `n=614`, `median` imputer selected):**
+  - Top `Macro-F1`: **RandomForest (`0.7501 ± 0.0600`)**
+  - Top `ROC-AUC` / `PR-AUC`: **LogisticRegression (`0.8431` / `0.7442`, low std `±0.0349`)**
+  - Top `Diabetes Recall`: **ANN (`0.7529`, `161/214` positive cases caught)**
+- **CDC BRFSS 2015 (`Validation`, `n=34,467`, severe 82.7% / 2.0% / 15.3% skew):**
+  - Top `Macro-F1`: **RandomForest (`0.4463`)** *(only `1.15%` Prediabetes Recall)*
+  - Top `Balanced Acc` & `Prediabetes Recall`: **LogisticRegression (`0.4969` / `27.09%`)**
+  - Top `Macro ROC-AUC` & `Class-1 PR-AUC`: **SVM (`0.7577` / `0.0348`)** *(calibration trap: `0.00%` Prediabetes Recall at default `argmax`)*
+  - Full tables: [`results/`](results/) · 300-DPI figures: [`figures/`](figures/) · Executed notebook: [`notebooks/Phase3_Baselines_Colab.ipynb`](notebooks/Phase3_Baselines_Colab.ipynb)
 
 ## Key Governance Rules (see [`GEMINI.md`](GEMINI.md))
 - **Zero Data Leakage:** Stratified splits happen *before* deduplicated-free preprocessing, scaling, imputation, or resampling. Every preprocessing step lives inside `sklearn` / `imblearn` Pipelines.

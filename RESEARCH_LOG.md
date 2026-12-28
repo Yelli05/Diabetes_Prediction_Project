@@ -206,4 +206,89 @@
 - **No `scikeras` dependency conflicts:** Wrote self-contained `KerasMLPClassifier` wrapper supporting `RandomizedSearchCV`, stratified internal EarlyStopping validation split (guaranteeing rare Class 1 stays represented), explicit `class_weight` dict, and clean separate `.keras` + `_preprocessor.joblib` + `_meta.json` saving.
 - **Basic laptop safety:** Local dry-run used a temporary `NumpyFallbackMLP` warning when TensorFlow was absent locally; full Keras ANN runs on Google Colab.
 
-**Status: `[PENDING USER APPROVAL — READY FOR GOOGLE COLAB EXECUTION]`**
+**Status: `[APPROVED — EXECUTED ON GOOGLE COLAB]`** *(Approved by Lead Researcher on 2026-12-28)*
+
+## 2026-12-28 — Phase 3 Results (6 Supervised Baselines — Executed on Google Colab)
+
+### 1. What We Did & Why
+- Executed `notebooks/Phase3_Baselines_Colab.ipynb` end-to-end on Google Colab (T4 GPU runtime) using the locked Phase 2 splits (`random_state = 42`), keeping both final test sets (`Pima Test = 154`, `BRFSS Test = 34,468`) strictly untouched.
+- Compared `median`, `knn`, and `iterative` imputation inside Pima's locked 5-Fold Stratified CV before tuning all 6 supervised baselines.
+- Trained and evaluated all 6 tuned baselines on both datasets using standardized `RandomizedSearchCV(n_iter=12, scoring="f1_macro", random_state=42)`.
+- Downloaded and placed all CSV/JSON tables (`results/`), 300-DPI figures (`figures/`), and pre-trained artifacts (`models/`, local + Drive only) into the project repository.
+
+### 2. Exact Configuration & Colab Environment
+- **Colab Runtime Versions (`results/phase3_env_versions.json`):**
+  - Python: `3.13.18` | Platform: `Linux-6.6.159+-x86_64-with-glibc2.39`
+  - NumPy: `2.4.6` | pandas: `2.2.3` | scikit-learn: `1.6.1` | SciPy: `1.16.3`
+  - imbalanced-learn: `0.14.2` | joblib: `1.6.0` | TensorFlow: `2.22.0` | Keras: `3.15.1` | Matplotlib: `3.10.0`
+- **Winning Pima Imputer:** `median` (highest average Macro-F1 across LR, DT, RF reference models; details below).
+- **Chosen Final Hyperparameters (`results/hyperparameters_phase3.csv`):**
+
+| Dataset | Model | Winning Hyperparameters | Best CV Macro-F1 | Tune Time (s) |
+|---|---|---|---:|---:|
+| Pima | `LogisticRegression` | `C=0.5, tol=0.0001` | 0.7430 | 3.83 |
+| Pima | `SVM` (RBF `SVC`) | `C=2.0, gamma=0.01` | 0.7244 | 5.69 |
+| Pima | `KNN` | `n_neighbors=11, weights='distance', p=1` | 0.7071 | 1.67 |
+| Pima | `DecisionTree` | `max_depth=5, min_samples_split=20, min_samples_leaf=1, criterion='entropy'` | 0.7081 | 1.47 |
+| Pima | `RandomForest` | `n_estimators=200, max_depth=10, min_samples_split=10, min_samples_leaf=2, max_features='log2'` | 0.7501 | 28.19 |
+| Pima | `ANN` (Keras MLP) | `n_layers=1, hidden_units=128, dropout_rate=0.25, learning_rate=0.0005, batch_size=16` | 0.7319 | 776.35 |
+| BRFSS | `LogisticRegression` | `C=0.001, tol=0.0001` | 0.4243 | 15.95 |
+| BRFSS | `SVM` (Cal. `LinearSVC`) | `C=0.5, tol=0.01` | 0.3868 | 17.31 |
+| BRFSS | `KNN` (3× undersamp.) | `n_neighbors=11, weights='uniform', p=1` | 0.4112 | 28.48 |
+| BRFSS | `DecisionTree` | `max_depth=3, min_samples_split=10, min_samples_leaf=2, criterion='gini'` | 0.4036 | 5.44 |
+| BRFSS | `RandomForest` | `n_estimators=300, max_depth=20, min_samples_split=10, min_samples_leaf=1, max_features='sqrt'` | 0.4451 | 102.17 |
+| BRFSS | `ANN` (Keras MLP) | `n_layers=3, hidden_units=128, dropout_rate=0.25, learning_rate=0.003, batch_size=1024` | 0.4170 | 520.43 |
+
+### 3. Results Summary
+
+#### A. Pima Imputation Strategy Comparison (`results/pima_imputation_comparison.csv`)
+Averaged across `LogisticRegression`, `DecisionTree`, and `RandomForest` (5-Fold Stratified CV on Train):
+
+| Imputer | Avg Macro-F1 | Avg Balanced Acc | Avg ROC-AUC | Avg PR-AUC |
+|---|---:|---:|---:|---:|
+| **`median` (selected)** | **0.7278** | **0.7333** | **0.8142** | **0.7107** |
+| `knn` | 0.7207 | 0.7303 | 0.8138 | 0.7047 |
+| `iterative` | 0.7205 | 0.7293 | 0.8088 | 0.6953 |
+
+#### B. Pima 6 Tuned Baselines — 5-Fold Stratified CV (`results/pima_phase3_cv_metrics.csv`, Test `154` LOCKED)
+
+| Model | Accuracy | Balanced Acc | Macro-Prec | Diabetes Recall (C1) | Macro-F1 (mean ± std) | Weighted-F1 | ROC-AUC | PR-AUC | Train (s) | Inf. ms / 1k |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `RandomForest` | 0.7704 | **0.7554** | 0.7497 | 0.7059 | **0.7501 ± 0.0600** | **0.7714** | 0.8333 | 0.7416 | 0.4666 | 560.63 |
+| `LogisticRegression` | 0.7606 | 0.7523 | 0.7427 | 0.7246 | 0.7430 ± **0.0349** | 0.7629 | **0.8431** | **0.7442** | 0.0939 | 124.40 |
+| `SVM` (RBF) | **0.7736** | 0.7307 | **0.7612** | 0.5888 | 0.7390 ± 0.0645 | 0.7676 | 0.8311 | 0.7243 | 0.0557 | 79.68 |
+| `ANN` (Keras MLP) | 0.7460 | 0.7477 | 0.7323 | **0.7529** | 0.7319 ± 0.0318 | 0.7499 | 0.8292 | 0.7268 | 12.9535 | 3545.04 |
+| `DecisionTree` | 0.7248 | 0.7229 | 0.7100 | 0.7157 | 0.7081 ± 0.0343 | 0.7284 | 0.7860 | 0.6508 | 0.0153 | 64.58 |
+| `KNN` | 0.7493 | 0.6991 | 0.7283 | 0.5332 | 0.7071 ± 0.0837 | 0.7406 | 0.7876 | 0.6616 | 0.0130 | 169.06 |
+
+*(Note: Pooled OOF ROC-AUC shown on `pima_phase3_roc_pr_curves.png` differs slightly from mean-of-5-folds ROC-AUC in CSV, e.g., LR `0.839` pooled vs. `0.8431` mean. Both are exact under their respective definitions and will be clearly distinguished in paper captions.)*
+
+#### C. BRFSS `diabetes_012` 6 Tuned Baselines — Validation Set `n=34,467` (`results/brfss_phase3_val_metrics.csv`, Test `34,468` LOCKED)
+
+| Model | Acc | Bal Acc | Rec C0 | **Rec C1 (Prediab)** | Rec C2 (Diab) | Macro-F1 | Wtd-F1 | Macro ROC-AUC | PR-AUC C1 | PR-AUC Macro | Train (s) | Inf. ms / 1k | Artifact Size |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `RandomForest` | 0.7712 | 0.4756 | 0.8228 | 0.0115 | 0.5924 | **0.4463** | 0.7830 | 0.7448 | 0.0291 | **0.4637** | 41.97 | 45.19 | **521.7 MB** |
+| `ANN` (Keras) | 0.6337 | 0.4944 | 0.6367 | 0.1671 | **0.6794** | 0.4193 | 0.6986 | 0.7539 | 0.0331 | 0.4619 | 13.57 | 73.01 | 0.19 MB |
+| `LogisticRegression` | 0.6249 | **0.4969** | 0.6423 | **0.2709** | 0.5774 | 0.4185 | 0.6993 | 0.7478 | 0.0310 | 0.4581 | 8.22 | 0.73 | 0.005 MB |
+| `KNN` (3× US) | 0.6836 | 0.4697 | 0.7026 | 0.0418 | 0.6648 | 0.4149 | 0.7209 | 0.7010 | 0.0255 | 0.4230 | 0.23 | **565.36** | 3.99 MB |
+| `DecisionTree` | 0.5801 | 0.4744 | 0.5829 | 0.2291 | 0.6112 | 0.3928 | 0.6583 | 0.6958 | 0.0244 | 0.4188 | 0.38 | 0.53 | 0.006 MB |
+| `SVM` (Cal. Lin.) | **0.8317** | 0.3808 | **0.9746** | **0.0000** | 0.1679 | 0.3871 | **0.7886** | **0.7577** | **0.0348** | 0.4608 | 3.85 | 2.04 | 0.007 MB |
+
+- **Saved 300-DPI Figures (`figures/`):**
+  - `figures/pima_phase3_comparison.png`
+  - `figures/pima_phase3_roc_pr_curves.png`
+  - `figures/pima_phase3_oof_confusion_matrices.png`
+  - `figures/brfss_phase3_comparison.png`
+  - `figures/brfss_phase3_roc_pr_curves.png`
+  - `figures/brfss_phase3_confusion_matrices.png`
+
+### 4. Key Research Observations & Edge Cases Noted
+- **Pima:** `RandomForest` (`Macro-F1 = 0.7501`), `LogisticRegression` (`ROC-AUC = 0.8431`, `PR-AUC = 0.7442`, lowest F1 variance `±0.0349`), and `ANN` (`Diabetes Recall = 0.7529`, catching `161/214` positive cases) are the top 3 diverse candidates for Phase 4 ensembles/hybrids.
+- **BRFSS Probability Calibration Trap (Crucial Paper Finding):** `SVM` achieved the **highest** Macro-OVR ROC-AUC (`0.7577`) and **highest** Prediabetes PR-AUC (`0.0348`) yet **`0.00%` Prediabetes Recall** (`0/694` predicted!) because sigmoid `CalibratedClassifierCV` mapped balanced `LinearSVC` margins back to imbalanced training priors (82.7% / 2.0% / 15.3%).
+- **BRFSS Prediabetes Signal Is Faint:** Class-1 PR-AUC ranges `0.0244–0.0348` vs. `0.0201` prevalence baseline — motivating Phase 4's gradient boosting (`XGBoost`/`LightGBM`/`HistGradientBoosting`), stacking/voting hybrids, and **validation-tuned probability thresholds/class multipliers**.
+- **Deployment Footprint (for Phase 6 Streamlit App):** `brfss_baseline_RandomForest.joblib` is `521.7 MB` on disk (`max_depth=20, n_estimators=300`) and `KNN` takes `19.5s` for `34,467` rows (`565 ms / 1k`), whereas `LogisticRegression`, `SVM`, and `ANN` (`0.19 MB`) are sub-megabyte and fast.
+- **Local/Colab Version Note:** Colab ran scikit-learn `1.6.1` + NumPy `2.4.6`; local laptop has scikit-learn `1.8.0` + NumPy `2.4.2`. For Phase 6 Streamlit loading, verify `.joblib` / `.keras` compatibility locally (or pin versions in `requirements.txt`).
+- **Tuning-Bias Disclosure:** Pima 5-Fold CV metrics reflect the winning hyperparameter configuration selected across those same 5 folds; unbiased final paper metrics will come exclusively from the locked 154-row Test set (and BRFSS locked 34,468-row Test set) once Phase 4 selects the final models.
+- **Note on Pima ANN runtime:** `776s` (~13 min) on Colab T4 GPU due to CUDA launch overhead + `tf.function` retracing on tiny 491-row folds; zero impact on metric correctness.
+
+**Status: `[APPROVED]`** *(Approved by Lead Researcher on 2026-12-28; paused here for project guide review before Phase 4)*
