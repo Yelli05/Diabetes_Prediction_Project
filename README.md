@@ -27,7 +27,7 @@ Diabetes_Prediction_Project/
 | **Phase 0 & 1** | Repo setup, governance rules (`GEMINI.md`), and lightweight data audit | **APPROVED** |
 | **Phase 2** | Deduplication (`23,899` BRFSS exact dups removed), locked stratified splits (`data/splits/`), leak-free preprocessing pipelines (`RobustScaler`, zero-to-`NaN`, missingness flags), and automated zero-leakage checks | **APPROVED** |
 | **Phase 3** | 6 supervised baselines (LR, SVM, KNN, DT, RF, Keras ANN) with standardized `RandomizedSearchCV` (`n_iter=12`, `random_state=42`), Pima imputation comparison (`median` selected), executed Colab notebook, CSV metric tables & 300-DPI figures | **APPROVED (Paused for Guide Review)** |
-| **Phase 4** | Ensembles & hybrids (Voting, Stacking, Boosting/Bagging, top-model hybrids) & class-1 threshold optimization | Pending |
+| **Phase 4** | Ensembles & hybrids (`XGBoost`, `LightGBM`, `HistGradientBoosting`, `SoftVoting`, `Stacking`, custom `ANN_GBDT_Hybrid`), threshold/multiplier optimization, locked Test evaluation + McNemar/bootstrap stats | **IN PROGRESS (Ready for Colab Run)** |
 | **Phase 5** | Explainable AI (`SHAP`, `LIME`, `Anchors`, `CEM`) on stratified subsets & clinical case studies | Pending |
 | **Phase 6** | Two-tab Streamlit web app (Tab 1: Clinical Lab / Pima; Tab 2: Lifestyle Screener / BRFSS) | Pending |
 

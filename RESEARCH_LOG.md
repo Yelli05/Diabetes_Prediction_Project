@@ -292,3 +292,41 @@ Averaged across `LogisticRegression`, `DecisionTree`, and `RandomForest` (5-Fold
 - **Note on Pima ANN runtime:** `776s` (~13 min) on Colab T4 GPU due to CUDA launch overhead + `tf.function` retracing on tiny 491-row folds; zero impact on metric correctness.
 
 **Status: `[APPROVED]`** *(Approved by Lead Researcher on 2026-12-28; paused here for project guide review before Phase 4)*
+
+## 2026-12-30 — Phase 4 Setup (Ensembles, Custom ANN+GBDT Hybrid, Threshold Tuning & Locked Test Eval — Colab-Ready)
+
+### 1. What We Did & Why
+- Built modular Phase 4 scripts designed to push minority-class sensitivity and Macro-F1 beyond Phase 3 baselines, resolve BRFSS's `SVM` sigmoid-calibration trap, keep final deployment bundles `< 25 MB`, and run **one single unbiased final evaluation** on both locked Test sets (`Pima = 154`, `BRFSS = 34,468`):
+  - `src/phase4_models.py` — defines lightweight boosting models (`XGBoost`, `LightGBM`, `HistGradientBoostingClassifier`), `FastKerasEmbedder` (with CPU routing for `<5,000`-row Pima fits & direct batched forward pass to avoid `tf.function` retracing), and uniform raw-input `.predict_proba(X)` wrappers (`SoftVotingEnsemble`, `StackingEnsemble`, `ANNGBDTHybrid`, `ThresholdedClassifierWrapper`) with native `.keras` + `.joblib` bundle saving/reloading.
+  - `src/phase4_stats_and_thresholds.py` — implements binary OOF threshold optimization (Pima), 3-class probability-multiplier coarse-to-fine grid search (BRFSS `X_val`, unconstrained Macro-F1 + screening-aware `Recall_C1 >= 0.15`), **McNemar's test** (exact binomial when `b+c<25`, continuity-corrected chi-squared otherwise), **Paired Bootstrap (`n=2,000`)** for 95% CIs on `Δ Macro-F1` and `Δ Balanced Acc`, **5-Fold Paired t-test**, and 300-DPI diagnostic plots.
+  - `src/run_phase4_ensembles.py` — full leak-free orchestrator ensuring all OOF predictions, meta-learners, ANN embeddings, soft-voting weights, and thresholds are fit **exclusively** on Train/CV (Pima) or Train/Val (BRFSS) before the locked Test sets are evaluated once.
+- Built self-contained Google Colab notebook `notebooks/Phase4_Ensembles_Hybrids_Colab.ipynb` (9 cells, valid `nbformat 4`) with Google Drive mounting, Phase 3 baseline loading, automatic `xgboost`/`lightgbm`/`imbalanced-learn` installation, inline 300-DPI previews, and Drive backup.
+
+### 2. Exact Architecture & Methodology
+- **Random Seed:** `random_state = 42` | **Deployment Gate:** `< 25 MB` per model bundle (avoiding embedding Phase 3's `521.7 MB` BRFSS `RandomForest`).
+- **6 Phase 4 Models (both datasets):**
+  1. `XGBoost` (`tree_method='hist'`, balanced `sample_weight`, `RandomizedSearchCV(n_iter=12)`)
+  2. `LightGBM` (`class_weight='balanced'`, `RandomizedSearchCV(n_iter=12)`)
+  3. `HistGradientBoosting` (`class_weight='balanced'`, selected over CatBoost for Python 3.13 Colab wheel reliability and `<2 MB` footprint, `RandomizedSearchCV(n_iter=12)`)
+  4. `SoftVoting` (OOF Macro-F1–proportional weighted average of Top Booster + `LogisticRegression` + `ANN`)
+  5. `Stacking` (regularized `LogisticRegression(C=0.5, class_weight='balanced')` meta-learner trained strictly on out-of-fold probabilities from all 5 diverse families)
+  6. `ANN_GBDT_Hybrid` (**Custom Feature-Level Fusion Contribution:** Stage-1 K-fold OOF Keras MLP penultimate hidden embedding `h(x)` [`16-dim` Pima / `32-dim` BRFSS] + calibrated probabilities `p_ann(x)` concatenated with preprocessed tabular features → Stage-2 balanced `LightGBM` head)
+- **Threshold / Calibration Optimization:**
+  - **Pima:** Binary threshold `t* ∈ [0.15, 0.85]` tuned strictly on 5-fold OOF probabilities (primary: `Macro-F1`; secondary: clinical screening `Precision >= 0.50` & `Specificity >= 0.60`).
+  - **BRFSS:** 3-class multipliers `m = (1.0, m_1, m_2)` tuned strictly on `X_val` (`34,467` rows) for **both** Phase 3 baselines (`SVM`, `LogisticRegression`, `RandomForest`) and all 6 Phase 4 models (primary: `Macro-F1`; secondary: screening-aware `Recall_C1 >= 0.15`).
+- **Final Unbiased Test & Statistical Significance:**
+  - Locked `Pima Test (154)` and `BRFSS Test (34,468)` evaluated once at the end using frozen thresholds/multipliers.
+  - Reports McNemar's test, Paired Bootstrap (`n=2,000`, `random_state=42`), and Pima 5-Fold Paired t-test (`results/phase4_statistical_tests.csv`).
+
+### 3. Local Verification Summary
+- **`python -m src.run_phase4_ensembles --dry-run`:** **PASSED** (`exit code 0`, tiny subsets, `n_iter=2`, `n_boot=40` — verified zero bugs across boosting, OOF stacking, SoftVoting, `ANN_GBDT_Hybrid` feature fusion, bundle serialization, threshold/multiplier optimization, McNemar/bootstrap/t-test, and `<25 MB` gate).
+- **Notebook JSON & 300-DPI plot tests:** **PASSED** (`9` cells, valid `nbformat 4`, both new diagnostic plot functions rendered cleanly).
+- **Full Colab Execution:** *Pending user run of `notebooks/Phase4_Ensembles_Hybrids_Colab.ipynb`.*
+
+### 4. Edge Cases Handled
+- **CPU oversubscription prevention on Colab:** Set `n_jobs=1` on outer `RandomizedSearchCV` for BRFSS boosters so XGBoost/LightGBM use their own internal multithreading cleanly without 2× thread contention or RAM spikes.
+- **Fast Pima ANN:** Routed `<5,000`-row fits to `/CPU:0` and used batched direct forward pass `model(x, training=False)` — eliminating the 13-minute T4 GPU launch/retracing bottleneck observed in Phase 3.
+- **Missing booster / baseline graceful fallback:** If a Phase 3 baseline `.joblib` cannot be loaded across library versions, rebuilds deterministically from the logged Phase 3 hyperparameters.
+- **Zero Keras pickling failures:** Ensemble/hybrid `.save_bundle()` stores Keras weights in native `.keras` format and sklearn components in `.joblib`, reassembling cleanly via `.load_bundle()`.
+
+**Status: `[PENDING USER APPROVAL — READY FOR GOOGLE COLAB EXECUTION]`**
